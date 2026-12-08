@@ -16,17 +16,18 @@ public class User {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private long id;
-	@Column
+	@Column(nullable = false)
 	private String name;
-	@Column(unique = true)
+	@Column(unique = true, nullable = false)
 	private String username;
 	@Column(unique = true)
 	private String mobileNumber;
 	@Column(unique = true)
 	private String email;
-	@Column
+	@Column(nullable = false)
 	private String password;
 
+	@Column(nullable = false)
 	@Enumerated(EnumType.STRING)
 	private ROLE role;
 

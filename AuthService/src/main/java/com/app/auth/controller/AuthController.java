@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.app.auth.dto.AuthRequest;
+import com.app.auth.dto.request.AuthRequest;
 import com.app.auth.entities.User;
 import com.app.auth.service.AuthService;
 

@@ -1,6 +1,4 @@
-package com.app.auth.dto;
-
-import com.app.auth.entities.ROLE;
+package com.app.auth.dto.request;
 
 public class AuthRequest {
 

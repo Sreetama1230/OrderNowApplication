@@ -51,8 +51,6 @@ public class OrderCancellationConsumer {
 			
 			}
 			productReleaseEvent.setItems(orderItemEvents);
-			
-			
 			logger.info("publishing the product release event and the number of products to be updated: "+orderItemEvents.size());
 			productReleaseEventProducer.publishProductReleaseEvent(productReleaseEvent);
 		}catch(Exception e) {

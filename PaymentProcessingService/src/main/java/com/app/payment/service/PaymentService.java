@@ -37,7 +37,7 @@ public class PaymentService {
 	private final OrderCancellationProducer cancellationProducer;
 
 	PaymentService(PaymentRepository repository, AccountService accountService,
-			PaymentResultProducer paymentResponseProducer, OrderCancellationProducer cancellationProducer) {
+				   PaymentResultProducer paymentResponseProducer, OrderCancellationProducer cancellationProducer) {
 		this.repository = repository;
 		this.accountService = accountService;
 		this.paymentResponseProducer = paymentResponseProducer;
@@ -116,14 +116,16 @@ public class PaymentService {
 				// publish an extra order cancellation event for releasing the stock
 				// cancellationProducer.publishOrderCancellationEvent(convertToCancellationEvent(event));
 				// giving user another try
+				createdFailedPayment.setPaymentDetails(event.getMessage());
 				return createdFailedPayment;
 			}
 
 			payment.setStatus(PaymentStatus.SUCCESS);
 			Payment successfullPayment = repository.save(payment);
 
-			event = convertPaymentResultEvent(successfullPayment, "payment successfull");
+			event = convertPaymentResultEvent(successfullPayment, "payment successfully");
 			paymentResponseProducer.publishPaymentResult(event);
+			successfullPayment.setPaymentDetails(event.getMessage());
 			return successfullPayment;
 
 		}
@@ -132,14 +134,39 @@ public class PaymentService {
 
 	}
 
-	public static OrderCancellationEvent convertToCancellationEvent(PaymentResultEvent paymentResultEvent) {
-		return new OrderCancellationEvent(paymentResultEvent.getOrderId(), paymentResultEvent.getPaymentId(),
-				paymentResultEvent.getMessage());
-	}
-
 	public List<Payment> getPaymentByUserId(long userId) {
 		List<Payment> payments = repository.findByUserId(userId);
 		return payments;
+	}
+
+	public List<Payment> getPaymentByOrderId(long orderId) {
+		List<Payment> payments = repository.findByOrderId(orderId);
+		return payments;
+	}
+
+	public Payment getPaymentById(long paymentId, long jwtUserId) {
+		Optional<Payment> dbPayment = repository.findById(paymentId);
+
+		if (dbPayment.isPresent()) {
+			if (dbPayment.get().getUserId() == jwtUserId) {
+				return dbPayment.get();
+			}
+		}
+			throw new PaymentNotFoundException("Either payment id or logged in user id is not correct please provide correct id");
+
+    }
+
+
+	public Payment getPaymentByUniqueId(String uniqueRefId, long jwtUserId) {
+		Optional<Payment> dbPayment = repository.findByUniqueKey(uniqueRefId);
+
+		if (dbPayment.isPresent()) {
+			if (dbPayment.get().getUserId() == jwtUserId) {
+				return dbPayment.get();
+			}
+		}
+		throw new PaymentNotFoundException("Either unique Id or logged in user id is not correct please provide correct id");
+
 	}
 
 	public List<Payment> getPaymentByUserIdAndOrderId(long userId, long orderId) {

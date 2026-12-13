@@ -14,7 +14,7 @@ public interface PaymentRepository extends JpaRepository<Payment, Long> {
 	public Optional<Payment> findByPaymentIdAndUserId(long paymentId, long userId);
 	
 	public List<Payment> findByUserId(long userId);
-	
+	public List<Payment> findByOrderId(long orderId);
 	public List<Payment> findByUserIdAndOrderId(long userId , long orderId);
 	public Optional<Payment> findByUniqueKey(String uniqueKey);
 }

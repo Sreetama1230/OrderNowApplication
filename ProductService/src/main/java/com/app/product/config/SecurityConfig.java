@@ -36,10 +36,11 @@ public class SecurityConfig {
 	public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
 		return http.csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.authorizeHttpRequests(auth -> auth.requestMatchers(HttpMethod.POST, "/product").hasRole("SELLER")
+				.authorizeHttpRequests(auth ->
+						auth.requestMatchers(HttpMethod.POST, "/product").hasRole("SELLER")
 						.requestMatchers(HttpMethod.GET, "/product/available").permitAll()
+						.requestMatchers("/error").permitAll()
 						.requestMatchers(HttpMethod.GET, "/product/**").permitAll()
-
 						.anyRequest().authenticated())
 				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class).build();
 	}

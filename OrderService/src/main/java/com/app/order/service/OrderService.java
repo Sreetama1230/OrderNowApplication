@@ -1,26 +1,27 @@
 package com.app.order.service;
 
 import java.math.BigDecimal;
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import org.apache.kafka.common.Uuid;
+import com.app.core.entity.event.ProductReleaseEvent;
+import com.app.order.dto.request.*;
+import com.app.order.dto.response.CheckOutResponse;
+import com.app.order.dto.response.OrderCancellationResponse;
+import com.app.order.dto.response.ProductDTO;
+import com.app.order.kafka.producer.ProductReleaseEventProducer;
+import com.app.order.model.OrderStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import com.app.core.entity.event.OrderEvent;
 import com.app.core.entity.event.OrderItemEvent;
 import com.app.core.entity.event.PaymentRequestEvent;
-import com.app.core.entity.event.PaymentResultEvent;
 import com.app.core.entity.event.enums.PaymentStatus;
 import com.app.order.client.ProductClient;
-import com.app.order.dto.OrderCheckOutRequest;
-import com.app.order.dto.OrderItemRequest;
-import com.app.order.dto.OrderRequest;
-import com.app.order.dto.CheckOutResponse;
-import com.app.order.dto.ProductDTO;
 import com.app.order.exception.OrderNotFoundException;
 import com.app.order.exception.ProductDetailsInvalid;
 import com.app.order.jwt.JwtUserPrincipal;
@@ -44,8 +45,13 @@ public class OrderService {
 	private PaymentRequestEventProducer paymentRequestEventProducer;
 
 	@Autowired
+	private ProductReleaseEventProducer productReleaseEventProducer;
+
+	@Autowired
 	private OrderCreatedEventProducer orderCreatedEventProducer;
 
+	// not publishing any events to kafka
+	// items not yet reserved
 	@Transactional
 	public Order addToCartOrder(OrderRequest order, JwtUserPrincipal principal) {
 
@@ -61,10 +67,8 @@ public class OrderService {
 
 		}
 
-		Order savedOrder = dao.save(OrderRequest.convertToOrder(principal, orderItems));
+		Order savedOrder = dao.save(OrderRequest.convertToOrder(principal, orderItems, order));
 
-//		OrderEvent orderEvent = convertFromOrderToOrderEvent(savedOrder);
-//		orderCreatedEventProducer.publishOrderCreatedEvent(orderEvent);
 		return savedOrder;
 	}
 
@@ -73,12 +77,11 @@ public class OrderService {
 		PaymentRequestEvent paymentRequestEvent = convertToPaymentRequestEvent(checkoutReq, principal);
 
 		Order order = findPaymentIncompleteOrder(checkoutReq.getOrderId());
-		paymentRequestEvent.setTotalAmount(new BigDecimal(order.getTotalAmount()));
+		paymentRequestEvent.setTotalAmount(order.getTotalAmount());
 		paymentRequestEvent.setUniqueKey(UUID.randomUUID().toString());
 		paymentRequestEventProducer.publishPaymentRequestEvent(paymentRequestEvent);
-		CheckOutResponse checkOutResponse = new CheckOutResponse(checkoutReq.getOrderId(), PaymentStatus.PENDING,
-				"payment initiated");
-		return checkOutResponse;
+        return new CheckOutResponse(checkoutReq.getOrderId(), PaymentStatus.PENDING,
+                "payment initiated", paymentRequestEvent.getUniqueKey());
 	}
 
 	public Order findPaymentIncompleteOrder(long orderId) {
@@ -98,11 +101,43 @@ public class OrderService {
 	}
 
 	public Order getOrderByUserId(long id, long userId) {
-		Optional<Order> optionalOrder = dao.findByOrderIdAndUserId(id, userId);
-		if (optionalOrder.isPresent()) {
-			return optionalOrder.get();
-		}
-		throw new OrderNotFoundException("order id is not correct");
+
+        Optional<Order> optionalOrder = dao.findByOrderIdAndUserId(id, userId);
+        if (optionalOrder.isPresent()) {
+            return optionalOrder.get();
+        }
+        throw new OrderNotFoundException("order id is not correct");
+
+    }
+
+	public OrderCancellationResponse cancelOrder(OrderCancellationRequest orderCancellationRequest ){
+
+		orderCancellationRequest.setPlacedAt(LocalDateTime.now());
+	Optional<Order> dbOrder =	dao.findByIdWithItems(orderCancellationRequest.getOrderId());
+	if(dbOrder.isPresent()){
+		//product release -> payment refund
+		ProductReleaseEvent productReleaseEvent=new ProductReleaseEvent();
+		productReleaseEvent.setOrderId(orderCancellationRequest.getOrderId());
+		Optional<Order> dbOrderWithItems = dao.findByIdWithItems(orderCancellationRequest.getOrderId());
+		List<OrderItem> orderItemEvents =  dbOrderWithItems.get().getItems();
+		List<OrderItemEvent> orderItemEventList =
+				orderItemEvents.stream().map(orderItem -> convertToOrderItemEvent(orderItem)).toList();
+		productReleaseEvent.setItems(orderItemEventList);
+		dbOrder.get().setOrderStatus(OrderStatus.CANCEL_REQUESTED);
+
+		dao.save(dbOrder.get());
+		productReleaseEventProducer.publishProductReleaseEvent(productReleaseEvent);
+
+
+	}else{
+		throw new OrderNotFoundException("Order id is not correct");
+	}
+		return OrderCancellationResponse.convertToOrderCancellationResponse(orderCancellationRequest);
+	}
+
+
+	public List<Order> getOrdesByUserId(long userId) {
+		return  dao.findByUserId(userId);
 	}
 
 	@Transactional
@@ -119,7 +154,8 @@ public class OrderService {
 		try {
 			return productInterface.getProductById(id);
 		} catch (Exception exception) {
-			throw new ProductDetailsInvalid("provided product id(s) are not correct ");
+
+			throw exception;
 
 		}
 
@@ -131,9 +167,9 @@ public class OrderService {
 		List<OrderItemEvent> itemEvents = order.getItems().stream().map(e -> OrderService.convertToOrderItemEvent(e))
 				.toList();
 
-		int totalAmount = 0;
+		BigDecimal totalAmount = BigDecimal.ZERO;
 		for (OrderItemEvent itemEvent : itemEvents) {
-			totalAmount += itemEvent.getQuantity() * itemEvent.getUnitPrice();
+			totalAmount = totalAmount .add( itemEvent.getUnitPrice().multiply( new BigDecimal(itemEvent.getQuantity() ) ));
 		}
 		event.setItems(itemEvents);
 		event.setOrderId(order.getOrderId());

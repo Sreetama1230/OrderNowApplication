@@ -9,7 +9,7 @@ import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 
 import com.app.core.entity.event.OrderEvent;
-import com.app.core.entity.event.ProductReservationResultEvent;
+import com.app.core.entity.event.InventoryResultEvent;
 import com.app.product.exception.InvalidOrderException;
 import com.app.product.service.ProductService;
 
@@ -34,7 +34,7 @@ public class ProductKafkaService {
 
 		isSuccessful = productService.isOrderCanBePlaced(orderEvent);
 		// publish an event to order service - the order can be placed
-		ProductReservationResultEvent productReservationResultDTO = new ProductReservationResultEvent(
+		InventoryResultEvent productReservationResultDTO = new InventoryResultEvent(
 				orderEvent.getOrderId(), isSuccessful);
 
 		kafkaTemplate.send(topic, String.valueOf(orderEvent.getOrderId()), productReservationResultDTO)

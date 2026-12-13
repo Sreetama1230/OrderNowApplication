@@ -64,7 +64,7 @@ public class AuthService {
 		}
 		char[] nums = user.getMobileNumber().toCharArray();
 		for(char c : nums){
-			if(!Character.isDigit(c)){
+			if(!(c>='0' && c<='9')){
 				throw new UserCreationError("mobile number can not contain non digit characters");
 			}
 		}

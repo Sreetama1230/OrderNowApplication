@@ -1,6 +1,6 @@
 package com.app.core.entity.event;
 
-public class ProductReservationResultEvent {
+public class InventoryResultEvent {
 
 	private Long orderId;
 	private boolean successful;
@@ -11,7 +11,7 @@ public class ProductReservationResultEvent {
 		this.orderId = orderId;
 	}
 
-	public ProductReservationResultEvent() {
+	public InventoryResultEvent() {
 		super();
 	}
 	public boolean isSuccessful() {
@@ -20,7 +20,7 @@ public class ProductReservationResultEvent {
 	public void setSuccessful(boolean successful) {
 		this.successful = successful;
 	}
-	public ProductReservationResultEvent(Long orderId, boolean successful) {
+	public InventoryResultEvent(Long orderId, boolean successful) {
 		super();
 		this.orderId = orderId;
 		this.successful = successful;

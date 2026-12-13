@@ -37,11 +37,15 @@ public class SecurityConfig {
 	public SecurityFilterChain filterChain(HttpSecurity httpSecurity) throws Exception {
 		return httpSecurity.csrf(csrf -> csrf.disable())
 				.sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
-				.authorizeHttpRequests(auth -> 
-				auth.requestMatchers(HttpMethod.GET, "/account/**").hasRole("BUYER")
+				.authorizeHttpRequests(auth ->
+				auth.requestMatchers(
+						HttpMethod.GET, "/account/**").hasRole("BUYER")
 						.requestMatchers(HttpMethod.POST, "/account").hasRole("BUYER")
 						.requestMatchers(HttpMethod.GET, "/payment/**").hasRole("BUYER")
-						.requestMatchers(HttpMethod.POST, "/payment/**").hasRole("BUYER").anyRequest().authenticated())
+						.requestMatchers(HttpMethod.POST, "/payment/**").hasRole("BUYER")
+						.requestMatchers("/error").permitAll()
+						.anyRequest().authenticated())
+
 				.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class).build();
 	}
 

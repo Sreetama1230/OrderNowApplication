@@ -31,7 +31,7 @@ public class ProductReleaseEventProducer {
 					if(exception != null) {
 						logger.error( "exception happened while publishing the product release event: "+ exception.getMessage());
 					}else {
-						logger.info("product release event has been publised for order id: "+event.getOrderId()+" and number of items are "+event.getItems().size());
+						logger.info("product release event has been published for order id: "+event.getOrderId()+" and number of items are "+event.getItems().size());
 					}
 				});
 

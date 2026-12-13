@@ -1,9 +1,9 @@
-package com.app.order.dto;
+package com.app.order.dto.request;
 
 
 import com.app.core.entity.event.enums.PaymentType;
 
-public class OrderCheckOutRequest {
+public class 	OrderCheckOutRequest {
 
 	private long orderId;
 	private long accountId;
@@ -35,8 +35,6 @@ public class OrderCheckOutRequest {
 	public void setOrderId(long orderId) {
 		this.orderId = orderId;
 	}
-
-
 
 	public OrderCheckOutRequest() {
 		super();

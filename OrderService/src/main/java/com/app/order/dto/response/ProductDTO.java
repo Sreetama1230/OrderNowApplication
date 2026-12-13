@@ -1,5 +1,6 @@
-package com.app.order.dto;
+package com.app.order.dto.response;
 
+import java.math.BigDecimal;
 public class ProductDTO {
 
 	private long id;
@@ -8,11 +9,11 @@ public class ProductDTO {
 
 	private String brandName;
 
-	private long quantity;
+	private Long quantity;
 
-	private double price;
+	private BigDecimal priceAfterDiscount;
 
-	private long seller;
+	private Long seller;
 
 	public long getId() {
 		return id;
@@ -46,12 +47,20 @@ public class ProductDTO {
 		this.quantity = quantity;
 	}
 
-	public double getPrice() {
-		return price;
+	public void setQuantity(Long quantity) {
+		this.quantity = quantity;
 	}
 
-	public void setPrice(double price) {
-		this.price = price;
+	public BigDecimal getPriceAfterDiscount() {
+		return priceAfterDiscount;
+	}
+
+	public void setPriceAfterDiscount(BigDecimal priceAfterDiscount) {
+		this.priceAfterDiscount = priceAfterDiscount;
+	}
+
+	public void setSeller(Long seller) {
+		this.seller = seller;
 	}
 
 	public long getSeller() {
@@ -66,19 +75,12 @@ public class ProductDTO {
 		super();
 	}
 
-	public ProductDTO(long id, String name, String brandName, long quantity, double price, long seller) {
-		super();
-		this.id = id;
+
+	public ProductDTO(String name, String brandName, Long quantity, BigDecimal priceAfterDiscount, Long seller) {
 		this.name = name;
 		this.brandName = brandName;
 		this.quantity = quantity;
-		this.price = price;
+		this.priceAfterDiscount = priceAfterDiscount;
 		this.seller = seller;
 	}
-
-	
-	
-	
-	
-
 }

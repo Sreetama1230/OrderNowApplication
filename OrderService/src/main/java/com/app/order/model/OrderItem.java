@@ -1,17 +1,19 @@
 package com.app.order.model;
 
-import com.app.order.dto.OrderItemRequest;
-import com.app.order.dto.ProductDTO;
+import com.app.order.dto.request.OrderItemRequest;
+import com.app.order.dto.response.ProductDTO;
 import com.app.order.jwt.JwtUserPrincipal;
 
 import jakarta.persistence.Embeddable;
+
+import java.math.BigDecimal;
 
 @Embeddable
 public class OrderItem {
 
 	private long productId;
 	private long quantity;
-	private double unitPrice;
+	private BigDecimal unitPrice;
 	
 	public long getProductId() {
 		return productId;
@@ -26,15 +28,16 @@ public class OrderItem {
 		this.quantity = quantity;
 	}
 
-	public double getUnitPrice() {
+
+	public BigDecimal getUnitPrice() {
 		return unitPrice;
 	}
-	public void setUnitPrice(double unitPrice) {
+
+	public void setUnitPrice(BigDecimal unitPrice) {
 		this.unitPrice = unitPrice;
 	}
-	
-	
-	public OrderItem(long productId, long quantity, double unitPrice) {
+
+	public OrderItem(long productId, long quantity, BigDecimal unitPrice) {
 		super();
 		this.productId = productId;
 		this.quantity = quantity;
@@ -42,11 +45,10 @@ public class OrderItem {
 	}
 	public OrderItem() {
 		super();
-
 	}
 	
 	public static OrderItem convertToOrderItem(OrderItemRequest orderItemRequest ,  JwtUserPrincipal principal, ProductDTO productDTO) {
-		return new OrderItem(orderItemRequest.getProductId() , orderItemRequest.getQuantity(),productDTO.getPrice());
+		return new OrderItem(orderItemRequest.getProductId() , orderItemRequest.getQuantity(),productDTO.getPriceAfterDiscount());
 	}
 	
 }

@@ -20,7 +20,6 @@ public class AuthRequest {
 
 	public AuthRequest() {
 		super();
-		// TODO Auto-generated constructor stub
 	}
 	
 	

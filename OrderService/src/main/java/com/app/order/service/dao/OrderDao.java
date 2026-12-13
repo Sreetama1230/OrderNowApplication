@@ -1,5 +1,6 @@
 package com.app.order.service.dao;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -15,6 +16,7 @@ import feign.Param;
 public interface OrderDao extends JpaRepository<Order, Long> {
 
 	public Optional<Order> findByOrderIdAndUserId(long orderId, long userId);
+	public List<Order> findByUserId(long userId);
 	public Optional<Order> findByOrderId(long orderId);
 
 	@Query("""

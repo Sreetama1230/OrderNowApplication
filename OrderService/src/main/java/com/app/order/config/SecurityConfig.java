@@ -43,7 +43,9 @@ public class SecurityConfig {
 						.requestMatchers(HttpMethod.POST, "/order/place").hasRole("BUYER")
 						.requestMatchers(HttpMethod.POST, "/order/addtocart").hasRole("BUYER")
 						.requestMatchers(HttpMethod.POST, "/order/checkout").hasRole("BUYER")
+								.requestMatchers(HttpMethod.POST, "/order/cancel").hasRole("BUYER")
 						.requestMatchers(HttpMethod.GET, "/order/**").hasRole("BUYER")
+						.requestMatchers("/error").permitAll()
 						.anyRequest().authenticated())
 				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class).build();
 	}

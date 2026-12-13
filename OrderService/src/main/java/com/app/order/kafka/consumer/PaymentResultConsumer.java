@@ -28,6 +28,7 @@ public class PaymentResultConsumer {
 	public void consume(PaymentResultEvent paymentResultEvent) {
 
 		Order dbOrder = orderService.getOrderByIdWithItems(paymentResultEvent.getOrderId());
+
 		if (PaymentStatus.FAILED.equals(paymentResultEvent.getPaymentStatus())) {
 
 			dbOrder.setOrderStatus(OrderStatus.PAYMENT_FAILED);

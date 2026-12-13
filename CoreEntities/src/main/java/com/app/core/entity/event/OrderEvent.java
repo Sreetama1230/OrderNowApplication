@@ -1,14 +1,13 @@
 package com.app.core.entity.event;
 
+import java.math.BigDecimal;
 import java.util.List;
-
-
 
 public class OrderEvent {
 	private long orderId;
 	private long userId;
 	private List<OrderItemEvent> items;
-	private double totalAmount;
+	private BigDecimal totalAmount;
 	
 	public long getOrderId() {
 		return orderId;
@@ -34,18 +33,15 @@ public class OrderEvent {
 		this.items = items;
 	}
 
-	
-
-	public double getTotalAmount() {
+	public BigDecimal getTotalAmount() {
 		return totalAmount;
 	}
 
-	public void setTotalAmount(double totalAmount) {
+	public void setTotalAmount(BigDecimal totalAmount) {
 		this.totalAmount = totalAmount;
 	}
 
-	
-	public OrderEvent(long orderId, long userId, List<OrderItemEvent> items, double totalAmount) {
+	public OrderEvent(long orderId, long userId, List<OrderItemEvent> items, BigDecimal totalAmount) {
 		super();
 		this.orderId = orderId;
 		this.userId = userId;

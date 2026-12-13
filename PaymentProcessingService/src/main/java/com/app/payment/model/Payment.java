@@ -41,6 +41,10 @@ public class Payment {
 	
 	@Column(unique = true, nullable = false)
 	private String uniqueKey;
+
+	@Column
+	private String paymentDetails;
+
 	
 	public long getPaymentId() {
 		return paymentId;
@@ -103,6 +107,11 @@ public class Payment {
 		this.uniqueKey = uniqueKey;
 	}
 
-	
-	
+	public String getPaymentDetails() {
+		return paymentDetails;
+	}
+
+	public void setPaymentDetails(String paymentDetails) {
+		this.paymentDetails = paymentDetails;
+	}
 }

@@ -1,4 +1,4 @@
-package com.app.order.dto;
+package com.app.order.dto.request;
 
 public class OrderItemRequest {
 	private long productId;

@@ -1,11 +1,15 @@
 package com.app.product.service;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
+import java.io.IOException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.*;
 
+import com.app.product.dto.request.ProductDTO;
+import com.app.product.dto.response.ProductSummary;
+import com.app.product.jwt.dto.JwtUserPrincipal;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
@@ -18,6 +22,7 @@ import com.app.product.model.Product;
 import com.app.product.repo.ProductDao;
 
 import jakarta.transaction.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 @Service
 public class ProductService {
@@ -25,19 +30,57 @@ public class ProductService {
 	@Autowired
 	private ProductDao productDao;
 
+	private static  Logger logger = LoggerFactory.getLogger(ProductService.class);
+
 	@Transactional
-	public Product addProduct(Product product) {
-		Optional<Product> dbProduct = productDao.findByNameAndBrandNameAndSellerAndPrice(product.getName(),
-				product.getBrandName(), product.getSeller(), product.getPrice());
+	public Product addProduct(ProductDTO product ,  JwtUserPrincipal jwtUserPrincipal ) throws IOException {
+
+		BigDecimal priceAfterDiscount = priceAfterDiscount(product);
+
+		Optional<Product> dbProduct = productDao.findByNameAndBrandNameAndSellerAndPriceAfterDiscount(product.getName(),
+				product.getBrandName(),jwtUserPrincipal.getUserId(), priceAfterDiscount);
+		//if same price just increase the quantities
 		if (dbProduct.isPresent()) {
 			Product pd = dbProduct.get();
 			pd.setQuantity(pd.getQuantity() + product.getQuantity());
 			return productDao.save(pd);
 		}
-		return productDao.save(product);
+
+		Product newProduct = ProductDTO.convertToProductFromProductDTO(product);
+
+		newProduct.setSeller(jwtUserPrincipal.getUserId());
+		newProduct.setPriceAfterDiscount(priceAfterDiscount);
+		return productDao.save(newProduct);
 	}
 
-	public List<Product> getAvailableProduct() {
+	public Product addProductImage(Long productId, JwtUserPrincipal jwtUserPrincipal, MultipartFile multipartFile) throws IOException {
+		Product product = productDao.findById(productId).orElseThrow(() ->  new ProductNotFoundException("No product is present with the id"));
+	//When one operand is a primitive long and the other is a Long,
+	// Java unboxes the Long and compares the two as primitives. So the comparison is by value, not by reference.
+		if(jwtUserPrincipal.getUserId() == product.getSeller()){
+			String base64Image =
+					Base64.getEncoder().encodeToString(multipartFile.getBytes());
+			product.setImage(base64Image);
+			product.setImageContentType(multipartFile.getContentType());
+		}
+		productDao.save(product);
+		return product;
+	}
+	private static BigDecimal priceAfterDiscount(ProductDTO product){
+		if(product.getDiscount() == null){
+			logger.info("discount amount is null so returning the MRP price");
+			return product.getMPR();
+		}
+
+		if(  product.getDiscount().compareTo(BigDecimal.ZERO) == 0){
+			return product.getMPR();
+		}
+
+		BigDecimal temp =
+				product.getDiscount().multiply(product.getMPR());
+		return product.getMPR() .subtract( temp.divide(new BigDecimal(100) , 2, RoundingMode.HALF_UP));
+	}
+	public List<ProductSummary> getAvailableProduct() {
 		return productDao.findByQuantity();
 	}
 
@@ -77,7 +120,7 @@ public class ProductService {
 		for (Product product : products) {
 
 			if (product.getQuantity() < ids.get(product.getId())) {
-				throw new InsufficientQuantityException("Don't have enough quntity");
+				throw new InsufficientQuantityException("Don't have enough quantity");
 			}
 			product.setQuantity(product.getQuantity() - ids.get(product.getId()));
 			updatedProducts.add(product);

@@ -1,5 +1,7 @@
 package com.app.product.kafka.service;
 
+import com.app.core.entity.event.NotificationEvent;
+import com.app.product.kafka.service.producer.NotificationEventProducer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +24,7 @@ public class ProductKafkaService {
 	@Autowired
 	private KafkaTemplate<String, Object> kafkaTemplate;
 
+
 	@Value("${app.kafka.topic.product-reservation-result}")
 	private String topic;
 
@@ -33,6 +36,7 @@ public class ProductKafkaService {
 		boolean isSuccessful = false;
 
 		isSuccessful = productService.isOrderCanBePlaced(orderEvent);
+
 		// publish an event to order service - the order can be placed
 		InventoryResultEvent productReservationResultDTO = new InventoryResultEvent(
 				orderEvent.getOrderId(), isSuccessful);

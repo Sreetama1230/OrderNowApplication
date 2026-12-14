@@ -3,16 +3,13 @@ package com.app.payment.service;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
+import com.app.core.entity.event.*;
+import com.app.payment.kafka.producer.NotificationEventProducer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
-import com.app.core.entity.event.OrderCancellationEvent;
-import com.app.core.entity.event.OrderEvent;
-import com.app.core.entity.event.PaymentRequestEvent;
-import com.app.core.entity.event.PaymentResultEvent;
 import com.app.core.entity.event.enums.PaymentStatus;
 import com.app.core.entity.event.enums.PaymentType;
 import com.app.payment.dao.PaymentRepository;
@@ -35,13 +32,15 @@ public class PaymentService {
 	private final AccountService accountService;
 	private final PaymentResultProducer paymentResponseProducer;
 	private final OrderCancellationProducer cancellationProducer;
+	private final NotificationEventProducer notificationEventProducer;
 
 	PaymentService(PaymentRepository repository, AccountService accountService,
-				   PaymentResultProducer paymentResponseProducer, OrderCancellationProducer cancellationProducer) {
+				   PaymentResultProducer paymentResponseProducer, OrderCancellationProducer cancellationProducer, NotificationEventProducer notificationEventProducer) {
 		this.repository = repository;
 		this.accountService = accountService;
 		this.paymentResponseProducer = paymentResponseProducer;
 		this.cancellationProducer = cancellationProducer;
+		this.notificationEventProducer=notificationEventProducer;
 	}
 
 	Logger logger = LoggerFactory.getLogger(PaymentService.class);
@@ -110,6 +109,9 @@ public class PaymentService {
 				payment.setStatus(PaymentStatus.FAILED);
 				Payment createdFailedPayment = repository.save(payment);
 
+				notificationEventProducer.publishNotificationEvent(new NotificationEvent(createdFailedPayment.getPaymentId(),
+						"Payment request has been cancelled for order id "+createdFailedPayment.getOrderId(), createdFailedPayment.getUserId()));
+
 				event = convertPaymentResultEvent(createdFailedPayment, e.getMessage());
 				paymentResponseProducer.publishPaymentResult(event);
 
@@ -126,6 +128,10 @@ public class PaymentService {
 			event = convertPaymentResultEvent(successfullPayment, "payment successfully");
 			paymentResponseProducer.publishPaymentResult(event);
 			successfullPayment.setPaymentDetails(event.getMessage());
+
+			notificationEventProducer.publishNotificationEvent(new NotificationEvent(successfullPayment.getPaymentId(),
+					"Payment request has been completed for order id "+successfullPayment.getOrderId(), successfullPayment.getUserId()));
+
 			return successfullPayment;
 
 		}

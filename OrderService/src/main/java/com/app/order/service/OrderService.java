@@ -7,25 +7,22 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-import com.app.core.entity.event.ProductReleaseEvent;
+import com.app.core.entity.event.*;
 import com.app.order.dto.request.*;
 import com.app.order.dto.response.CheckOutResponse;
 import com.app.order.dto.response.OrderCancellationResponse;
 import com.app.order.dto.response.ProductDTO;
+import com.app.order.kafka.producer.NotificationEventProducer;
 import com.app.order.kafka.producer.ProductReleaseEventProducer;
 import com.app.order.model.OrderStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import com.app.core.entity.event.OrderEvent;
-import com.app.core.entity.event.OrderItemEvent;
-import com.app.core.entity.event.PaymentRequestEvent;
 import com.app.core.entity.event.enums.PaymentStatus;
 import com.app.order.client.ProductClient;
 import com.app.order.exception.OrderNotFoundException;
 import com.app.order.exception.ProductDetailsInvalid;
 import com.app.order.jwt.JwtUserPrincipal;
-import com.app.order.kafka.producer.OrderCreatedEventProducer;
 import com.app.order.kafka.producer.PaymentRequestEventProducer;
 import com.app.order.model.Order;
 import com.app.order.model.OrderItem;
@@ -48,7 +45,8 @@ public class OrderService {
 	private ProductReleaseEventProducer productReleaseEventProducer;
 
 	@Autowired
-	private OrderCreatedEventProducer orderCreatedEventProducer;
+	private NotificationEventProducer notificationEventProducer;
+
 
 	// not publishing any events to kafka
 	// items not yet reserved
@@ -68,7 +66,7 @@ public class OrderService {
 		}
 
 		Order savedOrder = dao.save(OrderRequest.convertToOrder(principal, orderItems, order));
-
+		notificationEventProducer.publishNotificationEvent(new NotificationEvent(savedOrder.getOrderId() , "items are added to the cart (order_id = "+savedOrder.getOrderId()+")" ,principal.getUserId()));
 		return savedOrder;
 	}
 
@@ -80,7 +78,7 @@ public class OrderService {
 		paymentRequestEvent.setTotalAmount(order.getTotalAmount());
 		paymentRequestEvent.setUniqueKey(UUID.randomUUID().toString());
 		paymentRequestEventProducer.publishPaymentRequestEvent(paymentRequestEvent);
-        return new CheckOutResponse(checkoutReq.getOrderId(), PaymentStatus.PENDING,
+		return new CheckOutResponse(checkoutReq.getOrderId(), PaymentStatus.PENDING,
                 "payment initiated", paymentRequestEvent.getUniqueKey());
 	}
 
@@ -127,6 +125,7 @@ public class OrderService {
 
 		dao.save(dbOrder.get());
 		productReleaseEventProducer.publishProductReleaseEvent(productReleaseEvent);
+		notificationEventProducer.publishNotificationEvent(new NotificationEvent(dbOrder.get().getOrderId(),"Order cancellation request has been placed successfully", dbOrder.get().getUserId()));
 
 
 	}else{

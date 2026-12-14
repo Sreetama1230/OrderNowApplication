@@ -1,9 +1,11 @@
 package com.app.payment.kafka.consumer;
 
+import com.app.core.entity.event.NotificationEvent;
 import com.app.core.entity.event.enums.PaymentStatus;
 import com.app.payment.dao.AccountRepository;
 import com.app.payment.dao.PaymentRepository;
 import com.app.payment.exception.PaymentNotFoundException;
+import com.app.payment.kafka.producer.NotificationEventProducer;
 import com.app.payment.model.Account;
 import com.app.payment.model.Payment;
 import com.app.payment.service.PaymentService;
@@ -28,6 +30,8 @@ public class PaymentRefundRequestEventConsumer {
 
     @Autowired
             private AccountRepository accountRepository;
+    @Autowired
+            private NotificationEventProducer notificationEventProducer;
 
     Logger logger = LoggerFactory.getLogger(PaymentRefundRequestEventConsumer.class);
 
@@ -56,13 +60,17 @@ public class PaymentRefundRequestEventConsumer {
               accountRepository.save(paymentAccount);
 
               newPayment.setAccount(paymentAccount);
-              paymentRepository.save(newPayment);
+            Payment newSavedPayment=  paymentRepository.save(newPayment);
 
+              notificationEventProducer.publishNotificationEvent(new NotificationEvent(newSavedPayment.getPaymentId() , "Payment refund has been processed for order id "+newSavedPayment.getOrderId(), newSavedPayment.getUserId()));
               break;
           }
       }
 
       if(!isFound){
+
+          notificationEventProducer.publishNotificationEvent(new NotificationEvent(orderId , "Payment refund did not process successfully for order id "+orderId,dbPayments.get(0).getUserId() ));
+
           throw new PaymentNotFoundException("no success payment is present with the order id");
       }
 

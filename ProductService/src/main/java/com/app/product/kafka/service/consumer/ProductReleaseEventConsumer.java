@@ -1,5 +1,7 @@
 package com.app.product.kafka.service.consumer;
 
+import com.app.core.entity.event.NotificationEvent;
+import com.app.product.kafka.service.producer.NotificationEventProducer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -22,6 +24,9 @@ public class ProductReleaseEventConsumer {
 	@Autowired
 	private ProductReleaseEventResultProducer productReleaseEventResultProducer;
 
+	@Autowired
+    private NotificationEventProducer notificationEventProducer;
+
 	Logger logger = LoggerFactory.getLogger(ProductReleaseEventConsumer.class);
 
 	@KafkaListener(groupId = "${spring.kafka.consumer.group-id}", topics = {
@@ -35,6 +40,7 @@ public class ProductReleaseEventConsumer {
 				Product product = productService.getById(orderItemEvent.getProductId());
 				product.setQuantity(product.getQuantity() + orderItemEvent.getQuantity());
 				productService.updateProduct(product);
+				notificationEventProducer.publishNotificationEvent(new NotificationEvent(product.getId() , "Product id "+ product.getId()+ " has been released, FYI the quantity is "+orderItemEvent.getQuantity(), product.getSeller()));
 			}
 			productReservationResultEvent.setSuccessful(true);
 

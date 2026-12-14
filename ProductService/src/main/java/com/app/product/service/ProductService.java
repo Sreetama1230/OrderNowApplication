@@ -5,9 +5,11 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.*;
 
+import com.app.core.entity.event.NotificationEvent;
 import com.app.product.dto.request.ProductDTO;
 import com.app.product.dto.response.ProductSummary;
 import com.app.product.jwt.dto.JwtUserPrincipal;
+import com.app.product.kafka.service.producer.NotificationEventProducer;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -30,6 +32,10 @@ public class ProductService {
 	@Autowired
 	private ProductDao productDao;
 
+
+	@Autowired
+	private NotificationEventProducer notificationEventProducer;
+
 	private static  Logger logger = LoggerFactory.getLogger(ProductService.class);
 
 	@Transactional
@@ -50,7 +56,12 @@ public class ProductService {
 
 		newProduct.setSeller(jwtUserPrincipal.getUserId());
 		newProduct.setPriceAfterDiscount(priceAfterDiscount);
-		return productDao.save(newProduct);
+
+		Product newSavedProduct = productDao.save(newProduct);
+
+		notificationEventProducer.publishNotificationEvent(new NotificationEvent(newSavedProduct.getId() , "Product id "+newSavedProduct.getId()+ " is added successfully", newSavedProduct.getSeller()));
+
+		return newSavedProduct;
 	}
 
 	public Product addProductImage(Long productId, JwtUserPrincipal jwtUserPrincipal, MultipartFile multipartFile) throws IOException {
@@ -63,7 +74,9 @@ public class ProductService {
 			product.setImage(base64Image);
 			product.setImageContentType(multipartFile.getContentType());
 		}
-		productDao.save(product);
+		Product updatedProduct =  productDao.save(product);
+		notificationEventProducer.publishNotificationEvent(new NotificationEvent(updatedProduct.getId() , "Image is added successfully for product id "+updatedProduct.getId(), updatedProduct.getSeller()));
+
 		return product;
 	}
 	private static BigDecimal priceAfterDiscount(ProductDTO product){
@@ -123,8 +136,10 @@ public class ProductService {
 				throw new InsufficientQuantityException("Don't have enough quantity");
 			}
 			product.setQuantity(product.getQuantity() - ids.get(product.getId()));
+			notificationEventProducer.publishNotificationEvent(new NotificationEvent(event.getOrderId() , "Product id "+product.getId()+" has been reserved by customer id "+event.getUserId(), product.getSeller()));
 			updatedProducts.add(product);
 		}
+
 		productDao.saveAll(updatedProducts);
 		return true;
 	}

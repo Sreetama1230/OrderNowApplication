@@ -8,13 +8,13 @@ import java.util.Optional;
 import java.util.UUID;
 
 import com.app.core.entity.event.*;
+import com.app.core.entity.event.enums.OrderStatus;
 import com.app.order.dto.request.*;
 import com.app.order.dto.response.CheckOutResponse;
 import com.app.order.dto.response.OrderCancellationResponse;
 import com.app.order.dto.response.ProductDTO;
 import com.app.order.kafka.producer.NotificationEventProducer;
 import com.app.order.kafka.producer.ProductReleaseEventProducer;
-import com.app.order.model.OrderStatus;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 

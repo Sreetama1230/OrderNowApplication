@@ -2,8 +2,8 @@ package com.app.payment.dto;
 
 import java.math.BigDecimal;
 
-import com.app.payment.enums.AccountType;
 import com.app.payment.model.Account;
+import com.app.core.entity.event.enums.AccountType;
 
 public class AccountRequest {
 
@@ -22,7 +22,7 @@ public class AccountRequest {
 	public void setAmount(BigDecimal amount) {
 		this.amount = amount;
 	}
-	public AccountType getAccountType() {
+	public com.app.core.entity.event.enums.AccountType getAccountType() {
 		return accountType;
 	}
 	public void setAccountType(AccountType accountType) {
@@ -30,7 +30,7 @@ public class AccountRequest {
 	}
 	public AccountRequest() {
 		super();
-		// TODO Auto-generated constructor stub
+
 	}
 	public AccountRequest(String name, BigDecimal amount, AccountType accountType) {
 		super();

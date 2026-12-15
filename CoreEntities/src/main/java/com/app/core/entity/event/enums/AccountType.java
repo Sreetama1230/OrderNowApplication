@@ -1,4 +1,4 @@
-package com.app.payment.enums;
+package com.app.core.entity.event.enums;
 
 public enum AccountType {
 SAVINGS, CURRENT,

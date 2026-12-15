@@ -2,8 +2,6 @@ package com.app.payment.model;
 
 import java.math.BigDecimal;
 
-import com.app.payment.enums.AccountType;
-
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -11,6 +9,7 @@ import jakarta.persistence.Enumerated;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import com.app.core.entity.event.enums.AccountType;
 
 @Entity
 public class Account {

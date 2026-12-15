@@ -13,7 +13,6 @@ import org.springframework.stereotype.Service;
 import com.app.core.entity.event.enums.PaymentStatus;
 import com.app.core.entity.event.enums.PaymentType;
 import com.app.payment.dao.PaymentRepository;
-import com.app.payment.enums.AccountType;
 import com.app.payment.exception.AccountNotFoundException;
 import com.app.payment.exception.AccountTypeInvalidException;
 import com.app.payment.exception.InsufficientAmountException;
@@ -22,7 +21,7 @@ import com.app.payment.kafka.producer.PaymentResultProducer;
 import com.app.payment.kafka.producer.OrderCancellationProducer;
 import com.app.payment.model.Account;
 import com.app.payment.model.Payment;
-
+import com.app.core.entity.event.enums.AccountType;
 import jakarta.transaction.Transactional;
 
 @Service

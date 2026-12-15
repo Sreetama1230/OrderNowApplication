@@ -6,10 +6,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.UUID;
 
+import com.app.core.entity.event.enums.OrderStatus;
 import com.app.order.jwt.JwtUserPrincipal;
 import com.app.order.model.Order;
 import com.app.order.model.OrderItem;
-import com.app.order.model.OrderStatus;
 
 public class OrderRequest {
 

@@ -51,10 +51,11 @@ public class OrderController {
 	@PreAuthorize("hasRole('BUYER')")
 	public ResponseEntity<Order> getById(@PathVariable long id,
 			@AuthenticationPrincipal JwtUserPrincipal jwtUserPrincipal) {
-		return new ResponseEntity<Order>(orderService.getOrderByUserId(id, jwtUserPrincipal.getUserId()),
+		return new ResponseEntity<>(orderService.getOrderByUserId(id, jwtUserPrincipal.getUserId()),
 				HttpStatus.OK);
 	}
 
+	// get the list of orders of the user
 	@GetMapping
 	@PreAuthorize("hasRole('BUYER')")
 	public ResponseEntity<List<Order>> getById(

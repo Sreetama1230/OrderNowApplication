@@ -1,4 +1,4 @@
-package com.app.order.model;
+package com.app.core.entity.event.enums;
 
 public enum OrderStatus {
 

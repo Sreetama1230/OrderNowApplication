@@ -8,7 +8,6 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import com.app.order.model.Order;
-import com.app.order.model.OrderStatus;
 
 import feign.Param;
 

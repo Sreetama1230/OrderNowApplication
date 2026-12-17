@@ -3,6 +3,7 @@ package com.app.order.kafka.consumer;
 import java.util.ArrayList;
 import java.util.List;
 
+import com.app.core.entity.event.enums.OrderStatus;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -15,7 +16,6 @@ import com.app.core.entity.event.ProductReleaseEvent;
 import com.app.order.kafka.producer.ProductReleaseEventProducer;
 import com.app.order.model.Order;
 import com.app.order.model.OrderItem;
-import com.app.order.model.OrderStatus;
 import com.app.order.service.OrderService;
 
 @Service

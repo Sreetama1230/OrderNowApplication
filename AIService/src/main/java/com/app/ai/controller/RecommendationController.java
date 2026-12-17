@@ -20,9 +20,8 @@ public class RecommendationController {
     RecommendationService recommendationService;
 
     @GetMapping
-    public ResponseEntity<String> recommend(@AuthenticationPrincipal JwtUserPrincipal jwtUserPrincipal,
-                                            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization){
+    public ResponseEntity<String> recommend( @RequestHeader(value = HttpHeaders.AUTHORIZATION) String authorization){
 
-        return new ResponseEntity<>(recommendationService.recommend(jwtUserPrincipal.getUserId() , authorization) , HttpStatus.OK);
+        return new ResponseEntity<>(recommendationService.recommend( authorization) , HttpStatus.OK);
     }
 }

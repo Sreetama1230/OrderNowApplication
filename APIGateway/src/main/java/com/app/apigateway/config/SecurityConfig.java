@@ -1,6 +1,7 @@
 package com.app.apigateway.config;
 
 
+import com.app.apigateway.filter.RateLimitFilter;
 import com.app.apigateway.jwt.JwtAuthFilter;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,10 +22,11 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 public class SecurityConfig {
 
 	private final JwtAuthFilter jwtFilter;
-
-	public SecurityConfig(JwtAuthFilter jwtFilter) {
+	private final RateLimitFilter rateLimitFilter;
+	public SecurityConfig(JwtAuthFilter jwtFilter, RateLimitFilter rateLimitFilter) {
 		this.jwtFilter = jwtFilter;
-	}
+        this.rateLimitFilter = rateLimitFilter;
+    }
 
 	@Bean
 	public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
@@ -41,7 +43,9 @@ public class SecurityConfig {
 								.permitAll()
 						.requestMatchers("/error").permitAll()
 						.anyRequest().authenticated())
-				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class).build();
+				.addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
+				.addFilterAfter(rateLimitFilter , JwtAuthFilter.class)
+				.build();
 	}
 
 	@Bean

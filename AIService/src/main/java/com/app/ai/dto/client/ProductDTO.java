@@ -126,4 +126,7 @@ public class ProductDTO {
 		this.image = image;
 		this.imageContentType = imageContentType;
 	}
+
+	public ProductDTO() {
+	}
 }

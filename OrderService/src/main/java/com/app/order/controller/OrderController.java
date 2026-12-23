@@ -60,7 +60,7 @@ public class OrderController {
 	@PreAuthorize("hasRole('BUYER')")
 	public ResponseEntity<List<Order>> getById(
 											   @AuthenticationPrincipal JwtUserPrincipal jwtUserPrincipal) {
-		return new ResponseEntity<>(orderService.getOrdesByUserId( jwtUserPrincipal.getUserId()),
+		return new ResponseEntity<>(orderService.getOrdersByUserId( jwtUserPrincipal.getUserId()),
 				HttpStatus.OK);
 	}
 

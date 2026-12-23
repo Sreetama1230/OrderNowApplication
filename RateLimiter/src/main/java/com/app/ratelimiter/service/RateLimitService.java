@@ -65,7 +65,7 @@ public class RateLimitService {
                         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid Request");
                     }
 
-             List result = redisTemplate.execute(script,
+                     List result = redisTemplate.execute(script,
                      List.of("tb:"+request.getKey()) , //KEYS[1]
                            String.valueOf(request.getCapacity()) , //ARGV[1]
                      String.valueOf(request.getRefillPerSecond()));; //ARGV[2]

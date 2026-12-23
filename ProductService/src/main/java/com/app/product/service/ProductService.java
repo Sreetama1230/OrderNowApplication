@@ -49,7 +49,9 @@ public class ProductService {
 		if (dbProduct.isPresent()) {
 			Product pd = dbProduct.get();
 			pd.setQuantity(pd.getQuantity() + product.getQuantity());
-			return productDao.save(pd);
+			Product updatedProduct = productDao.save(pd);
+			notificationEventProducer.publishNotificationEvent(new NotificationEvent(pd.getId() ,  "For product id "+pd.getId()+ " you have added more "+pd.getQuantity()+" items.", pd.getSeller()));
+			return  updatedProduct;
 		}
 
 		Product newProduct = ProductDTO.convertToProductFromProductDTO(product);
@@ -64,6 +66,7 @@ public class ProductService {
 		return newSavedProduct;
 	}
 
+	@Transactional
 	public Product addProductImage(Long productId, JwtUserPrincipal jwtUserPrincipal, MultipartFile multipartFile) throws IOException {
 		Product product = productDao.findById(productId).orElseThrow(() ->  new ProductNotFoundException("No product is present with the id"));
 	//When one operand is a primitive long and the other is a Long,
@@ -79,6 +82,28 @@ public class ProductService {
 
 		return product;
 	}
+
+	@Transactional
+	public List<ProductSummary> getAvailableProduct() {
+		return productDao.findByQuantity();
+	}
+
+	@Transactional
+	public Product getById(Long id) {
+		Product pd = productDao.findById(id)
+				.orElseThrow(() -> new ProductNotFoundException("No product is present with the id"));
+
+		return pd;
+
+	}
+
+	@Transactional
+	public Product updateProduct(Product product) {
+
+		return productDao.save(product);
+
+	}
+
 	private static BigDecimal priceAfterDiscount(ProductDTO product){
 		if(product.getDiscount() == null){
 			logger.info("discount amount is null so returning the MRP price");
@@ -92,23 +117,6 @@ public class ProductService {
 		BigDecimal temp =
 				product.getDiscount().multiply(product.getMPR());
 		return product.getMPR() .subtract( temp.divide(new BigDecimal(100) , 2, RoundingMode.HALF_UP));
-	}
-	public List<ProductSummary> getAvailableProduct() {
-		return productDao.findByQuantity();
-	}
-
-	public Product getById(Long id) {
-		Product pd = productDao.findById(id)
-				.orElseThrow(() -> new ProductNotFoundException("No product is present with the id"));
-
-		return pd;
-
-	}
-
-	public Product updateProduct(Product product) {
-
-		return productDao.save(product);
-
 	}
 
 	@Transactional

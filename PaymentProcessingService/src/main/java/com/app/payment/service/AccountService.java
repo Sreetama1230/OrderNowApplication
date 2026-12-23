@@ -28,10 +28,7 @@ public class AccountService {
 	public Account updateAccount(Account account) {
 		return accountRepository.save(account);
 	}
-	
 
-
-	
 	public Account getByAccountIdAndUserId(long accountId, long userId) {
 		Optional<Account> optionalAccount = accountRepository.findByAccountIdAndUserId(accountId, userId);
 		if(optionalAccount.isPresent()) {

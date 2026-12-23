@@ -47,6 +47,8 @@ public class OrderService {
 	@Autowired
 	private NotificationEventProducer notificationEventProducer;
 
+	@Autowired
+	private  OrderLookUpService orderLookUpService;
 
 	// not publishing any events to kafka
 	// items not yet reserved
@@ -56,13 +58,12 @@ public class OrderService {
 		// order service will call product service via feign client
 		List<OrderItem> orderItems = new ArrayList<>();
 		for (OrderItemRequest orderItemRequest : order.getItems()) {
-			ProductDTO productDTO = getProductById(orderItemRequest.getProductId());
+			ProductDTO productDTO = orderLookUpService.getProductById(orderItemRequest.getProductId());
 			if (productDTO == null || orderItemRequest.getQuantity() > productDTO.getQuantity()) {
 				throw new ProductDetailsInvalid("product quantity is not correct");
 			}
 
 			orderItems.add(OrderItem.convertToOrderItem(orderItemRequest, principal, productDTO));
-
 		}
 
 		Order savedOrder = dao.save(OrderRequest.convertToOrder(principal, orderItems, order));
@@ -70,11 +71,12 @@ public class OrderService {
 		return savedOrder;
 	}
 
+	@Transactional
 	public CheckOutResponse checkout(OrderCheckOutRequest checkoutReq, JwtUserPrincipal principal) {
 		// publish an event
 		PaymentRequestEvent paymentRequestEvent = convertToPaymentRequestEvent(checkoutReq, principal);
 
-		Order order = findPaymentIncompleteOrder(checkoutReq.getOrderId());
+		Order order = orderLookUpService.findPaymentIncompleteOrder(checkoutReq.getOrderId());
 		paymentRequestEvent.setTotalAmount(order.getTotalAmount());
 		paymentRequestEvent.setUniqueKey(UUID.randomUUID().toString());
 		paymentRequestEventProducer.publishPaymentRequestEvent(paymentRequestEvent);
@@ -82,14 +84,10 @@ public class OrderService {
                 "payment initiated", paymentRequestEvent.getUniqueKey());
 	}
 
-	public Order findPaymentIncompleteOrder(long orderId) {
-		Optional<Order> optionalOrder = dao.findPaymentIncompleteOrder(orderId);
-		if (optionalOrder.isPresent()) {
-			return optionalOrder.get();
-		}
-		throw new OrderNotFoundException("order id is not correct: " + orderId);
-	}
 
+
+
+	@Transactional
 	public Order getOrderById(long id) {
 		Optional<Order> optionalOrder = dao.findByOrderId(id);
 		if (optionalOrder.isPresent()) {
@@ -98,6 +96,7 @@ public class OrderService {
 		throw new OrderNotFoundException("order id is not correct: " + id);
 	}
 
+	@Transactional
 	public Order getOrderByUserId(long id, long userId) {
 
         Optional<Order> optionalOrder = dao.findByOrderIdAndUserId(id, userId);
@@ -108,6 +107,7 @@ public class OrderService {
 
     }
 
+	@Transactional
 	public OrderCancellationResponse cancelOrder(OrderCancellationRequest orderCancellationRequest ){
 
 		orderCancellationRequest.setPlacedAt(LocalDateTime.now());
@@ -135,7 +135,8 @@ public class OrderService {
 	}
 
 
-	public List<Order> getOrdesByUserId(long userId) {
+	@Transactional
+	public List<Order> getOrdersByUserId(long userId) {
 		return  dao.findByUserId(userId);
 	}
 
@@ -149,16 +150,7 @@ public class OrderService {
 		return dao.findByIdWithItems(id).orElseThrow(() -> new OrderNotFoundException("Order not found: " + id));
 	}
 
-	public ProductDTO getProductById(long id) {
-		try {
-			return productInterface.getProductById(id);
-		} catch (Exception exception) {
 
-			throw exception;
-
-		}
-
-	}
 
 	public static OrderEvent convertFromOrderToOrderEvent(Order order) {
 		OrderEvent event = new OrderEvent();

@@ -21,6 +21,7 @@ public class JwtUserPrincipal {
 		this.userId = userId;
 		this.username = username;
 	}
-	
-	
+
+	public JwtUserPrincipal() {
+	}
 }

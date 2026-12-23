@@ -12,8 +12,7 @@ import org.springframework.data.redis.core.StringRedisTemplate;
 
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.when;
 
@@ -41,6 +40,25 @@ public class RateLimitServiceTest {
         assertTrue(checkResponse.isAllowed());
         assertEquals(4L, checkResponse.getRemaining());
         assertEquals(0L, checkResponse.getRetryAfterSeconds());
+
+    }
+
+    @Test
+    void testCheckWithIllegalStateException(){
+
+        request = new CheckRequest("key-1" , 10 , 5.0);
+        when(redisTemplate.execute(any(),
+                eq(List.of("tb:"+request.getKey())) ,
+                eq(String.valueOf(request.getCapacity())) ,
+                eq(String.valueOf(request.getRefillPerSecond())))).thenReturn(List.of());
+
+        IllegalStateException illegalStateException = assertThrows(IllegalStateException.class , ()->{
+            rateLimitService.check(request);
+        });
+
+
+      assertNotNull(illegalStateException);
+      assertEquals("Unexpected answer from Redis",illegalStateException.getMessage());
 
     }
 }

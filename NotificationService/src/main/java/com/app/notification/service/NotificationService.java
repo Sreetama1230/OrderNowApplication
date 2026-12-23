@@ -19,7 +19,7 @@ public class NotificationService {
     }
 
     public List<String> getNotificationsByUserId(Long userId){
-     List<Notification> notifications =     notificationRepository.findByUserId(userId);
+     List<Notification> notifications = notificationRepository.findByUserId(userId);
      return notifications.stream().map(Notification::getMessage).toList();
     }
 

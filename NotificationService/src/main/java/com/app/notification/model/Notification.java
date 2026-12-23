@@ -26,13 +26,6 @@ public class Notification {
         this.active = active;
     }
 
-    public Notification(Long userId, Long transactionId, String message, boolean active) {
-        this.userId = userId;
-        this.transactionId = transactionId;
-        this.message = message;
-        this.active = active;
-    }
-
     public Notification(){
 
     }
@@ -64,4 +57,13 @@ public class Notification {
     public void setTransactionId(Long transactionId) {
         this.transactionId = transactionId;
     }
+
+    public Notification(Long userId, Long transactionId, String message, boolean active) {
+        this.userId = userId;
+        this.transactionId = transactionId;
+        this.message = message;
+        this.active = active;
+    }
+
+
 }

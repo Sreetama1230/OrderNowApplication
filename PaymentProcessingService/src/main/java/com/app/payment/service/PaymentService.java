@@ -60,7 +60,7 @@ public class PaymentService {
 			payment.setUniqueKey(paymentRequest.getUniqueKey());
 			try {
 				if (paymentRequest.getAccountId() == 0) {
-					if (paymentRequest.getPaymentType().equals(PaymentType.CASH_ON_DELIVERY)) {
+					if (!paymentRequest.getPaymentType().equals(PaymentType.CASH_ON_DELIVERY)) {
 						throw new AccountTypeInvalidException(
 								"account can not be null as the payment mode is not cash on delivery");
 					}

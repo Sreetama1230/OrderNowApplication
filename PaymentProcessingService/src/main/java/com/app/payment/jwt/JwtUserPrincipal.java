@@ -4,6 +4,11 @@ public class JwtUserPrincipal {
 
 	private long userId;
 	private String username;
+
+	public JwtUserPrincipal() {
+
+	}
+
 	public long getUserId() {
 		return userId;
 	}

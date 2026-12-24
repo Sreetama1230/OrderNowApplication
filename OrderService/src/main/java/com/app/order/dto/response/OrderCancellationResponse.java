@@ -40,6 +40,9 @@ public class OrderCancellationResponse {
         this.placedAt = placedAt;
     }
 
+    public OrderCancellationResponse() {
+    }
+
     public static OrderCancellationResponse convertToOrderCancellationResponse(OrderCancellationRequest orderCancellationRequest){
         return new OrderCancellationResponse(orderCancellationRequest.getOrderId() , "cancellation request has been placed successfully", orderCancellationRequest.getPlacedAt());
     }

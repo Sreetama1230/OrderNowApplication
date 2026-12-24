@@ -35,6 +35,6 @@ public class AccountController {
 	@GetMapping("/{id}")
 	@PreAuthorize("hasRole('BUYER')")
 	public ResponseEntity<Account> getByIdAccount(@PathVariable long id , @AuthenticationPrincipal JwtUserPrincipal jwtUserPrincipal) {
-		return new ResponseEntity<Account>(accountService.getByAccountIdAndUserId(id , jwtUserPrincipal.getUserId()), HttpStatus.OK);
+		return new ResponseEntity<>(accountService.getByAccountIdAndUserId(id , jwtUserPrincipal.getUserId()), HttpStatus.OK);
 	}
 }

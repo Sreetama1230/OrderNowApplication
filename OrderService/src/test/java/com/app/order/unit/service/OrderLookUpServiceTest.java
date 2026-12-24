@@ -1,7 +1,6 @@
-package com.app.order.unit.test;
+package com.app.order.unit.service;
 
 import com.app.core.entity.event.enums.OrderStatus;
-import com.app.order.client.ProductClient;
 import com.app.order.dto.request.OrderItemRequest;
 import com.app.order.dto.request.OrderRequest;
 import com.app.order.dto.response.ProductDTO;
@@ -17,7 +16,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import org.springframework.beans.factory.annotation.Autowired;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
@@ -31,7 +29,7 @@ import static org.mockito.Mockito.when;
 
 
 @ExtendWith(MockitoExtension.class)
-public class OrderLookUpServiceTests {
+public class OrderLookUpServiceTest {
 
 
     @Mock

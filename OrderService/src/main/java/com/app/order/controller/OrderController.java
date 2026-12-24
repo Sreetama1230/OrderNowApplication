@@ -67,9 +67,9 @@ public class OrderController {
 	@PostMapping("/cancel")
 	@PreAuthorize("hasRole('BUYER')")
 	public ResponseEntity<OrderCancellationResponse> cancelOrder(
-			@RequestBody OrderCancellationRequest orderCancellationRequestion) {
+			@RequestBody OrderCancellationRequest orderCancellationRequest) {
 		return new ResponseEntity<>(
-				orderService.cancelOrder(orderCancellationRequestion), HttpStatus.OK);
+				orderService.cancelOrder(orderCancellationRequest), HttpStatus.OK);
 	}
 
 }

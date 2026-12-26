@@ -2,11 +2,9 @@ package com.app.product.jwt.dto;
 
 public class JwtUserPrincipal {
 
-	private long userId;
+	private Long userId;
 	private String username;
-	public long getUserId() {
-		return userId;
-	}
+
 	public void setUserId(long userId) {
 		this.userId = userId;
 	}
@@ -16,11 +14,17 @@ public class JwtUserPrincipal {
 	public void setUsername(String username) {
 		this.username = username;
 	}
-	public JwtUserPrincipal(long userId, String username) {
-		super();
+
+	public Long getUserId() {
+		return userId;
+	}
+
+	public void setUserId(Long userId) {
+		this.userId = userId;
+	}
+
+	public JwtUserPrincipal(Long userId, String username) {
 		this.userId = userId;
 		this.username = username;
 	}
-	
-	
 }

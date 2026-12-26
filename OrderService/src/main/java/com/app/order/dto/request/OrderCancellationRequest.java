@@ -37,4 +37,7 @@ public class OrderCancellationRequest {
         this.reason = reason;
         this.placedAt = placedAt;
     }
+
+    public OrderCancellationRequest() {
+    }
 }

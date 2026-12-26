@@ -7,9 +7,6 @@ import com.app.core.entity.event.enums.AccountType;
 import com.app.core.entity.event.enums.PaymentStatus;
 import com.app.core.entity.event.enums.PaymentType;
 import com.app.payment.dao.PaymentRepository;
-import com.app.payment.dto.PaymentRequest;
-import com.app.payment.exception.AccountNotFoundException;
-import com.app.payment.exception.AccountTypeInvalidException;
 import com.app.payment.kafka.producer.NotificationEventProducer;
 import com.app.payment.kafka.producer.OrderCancellationProducer;
 import com.app.payment.kafka.producer.PaymentResultProducer;
@@ -38,7 +35,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class PaymentServiceTests {
+public class PaymentServiceTest {
 
     @Mock
     private  PaymentRepository repository;
@@ -75,6 +72,7 @@ public class PaymentServiceTests {
          payment.setPaymentId(1L);
             payment.setUserId(1L);
         account = new Account(AccountType.SAVINGS , new BigDecimal("120.00"),1L,"account-name");
+        payment.setAccount(account);
 
     }
     @Test

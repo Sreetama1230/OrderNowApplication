@@ -21,7 +21,7 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
-public class AccountServiceTests {
+public class AccountServiceTest {
 
     @Mock
     private  AccountRepository accountRepository;

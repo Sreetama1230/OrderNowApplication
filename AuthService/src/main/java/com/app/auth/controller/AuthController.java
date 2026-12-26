@@ -26,11 +26,11 @@ public class AuthController {
 	
 	@PostMapping("/register")
 	public ResponseEntity< User> register(@RequestBody User user) {
-		return new ResponseEntity<User>( authService.register(user) , HttpStatus.CREATED);
+		return new ResponseEntity<>( authService.register(user) , HttpStatus.CREATED);
 	}
 	
 	@PostMapping("/login")
 	public ResponseEntity<String> login(@RequestBody AuthRequest authRequest){
-		return new ResponseEntity<String>(authService.login(authRequest) , HttpStatus.OK);
+		return new ResponseEntity<>(authService.login(authRequest) , HttpStatus.OK);
 	}
 }

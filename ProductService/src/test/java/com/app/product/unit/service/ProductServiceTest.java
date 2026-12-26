@@ -125,7 +125,7 @@ public class ProductServiceTest {
                 .thenReturn(Optional.of(p));
         when(productDao.save(p)).thenReturn(p);
 
-        MockMultipartFile file = new MockMultipartFile("image", "photo.png", "image/png", new byte[]{1, 2, 3});
+        MockMultipartFile file = new MockMultipartFile("multipartFile", "photo.png", "image/png", new byte[]{1, 2, 3});
 
         jwtUserPrincipal = new JwtUserPrincipal(2L, "username-test-2");
         Product updatedProduct =   productService.addProductImage(1L, jwtUserPrincipal, file);

@@ -4,9 +4,6 @@ import com.app.ai.client.OrderClient;
 import com.app.ai.client.PaymentClient;
 import com.app.ai.client.ProductClient;
 import com.app.ai.service.ChatService;
-import com.app.ai.tool.OrderTool;
-import com.app.ai.tool.PaymentTool;
-import com.app.ai.tool.ProductTool;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,17 +11,14 @@ import org.mockito.Answers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.ai.chat.memory.MessageWindowChatMemory;
 
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class ChatServiceTests {
+public class ChatServiceTest {
 
     @Mock
     private  ChatClient chatClient;

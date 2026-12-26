@@ -1,4 +1,4 @@
-package com.app.order.unit.test;
+package com.app.order.unit.service;
 
 import com.app.core.entity.event.NotificationEvent;
 import com.app.core.entity.event.PaymentRequestEvent;
@@ -46,7 +46,7 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 @ExtendWith(MockitoExtension.class)
-public class OrderServiceTests {
+public class OrderServiceTest {
 
 
     @Mock

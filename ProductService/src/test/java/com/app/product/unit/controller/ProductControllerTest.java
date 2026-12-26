@@ -25,6 +25,7 @@ import java.util.List;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.when;
+import static org.springframework.test.web.servlet.result.MockMvcResultHandlers.print;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -91,7 +92,9 @@ public class ProductControllerTest {
         String json = objectMapper.writeValueAsString(productDTO);
         System.out.println(json);
         mockMvc.perform(MockMvcRequestBuilders.post("/product").content(objectMapper.writeValueAsString(productDTO))
-                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isCreated()).andExpect(jsonPath("$.name").value("test-product-name"));
+                .contentType(MediaType.APPLICATION_JSON)).andExpect(status().isCreated())
+                .andDo(print())
+                .andExpect(jsonPath("$.name").value("test-product-name"));
 
     }
 

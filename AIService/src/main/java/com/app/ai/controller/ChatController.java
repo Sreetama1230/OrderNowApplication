@@ -5,6 +5,8 @@ import com.app.ai.dto.ChatResponse;
 import com.app.ai.jwt.JwtUserPrincipal;
 import com.app.ai.service.ChatService;
 import org.springframework.http.HttpHeaders;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
@@ -21,9 +23,9 @@ public class ChatController {
     }
 
     @PostMapping
-    public ChatResponse chat(@RequestBody ChatRequest request ,
-                             @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
-                             @AuthenticationPrincipal JwtUserPrincipal jwtUserPrincipal){
+    public ResponseEntity<ChatResponse> chat(@RequestBody ChatRequest request ,
+                                            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+                                            @AuthenticationPrincipal JwtUserPrincipal jwtUserPrincipal){
 
        String conversationId = request.getConversationId() == null
                || request.getConversationId().isBlank()?
@@ -31,7 +33,7 @@ public class ChatController {
 
        String reply = chatService.chat(String.valueOf(jwtUserPrincipal.getUserId()) , authorization , conversationId , request.getMessage());
 
-       return new ChatResponse(conversationId , reply);
+       return  new ResponseEntity<>(new ChatResponse(conversationId , reply) , HttpStatus.OK);
 
     }
 

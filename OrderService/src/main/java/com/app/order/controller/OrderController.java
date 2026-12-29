@@ -36,7 +36,7 @@ public class OrderController {
 	@PreAuthorize("hasRole('BUYER')")
 	public ResponseEntity<Order> placeOrder(@RequestBody OrderRequest order,
 			@AuthenticationPrincipal JwtUserPrincipal principal) {
-		return new ResponseEntity<Order>(orderService.addToCartOrder(order, principal), HttpStatus.CREATED);
+		return new ResponseEntity<>(orderService.addToCartOrder(order, principal), HttpStatus.CREATED);
 	}
 
 	@PostMapping("/checkout")

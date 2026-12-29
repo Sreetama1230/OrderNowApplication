@@ -24,7 +24,7 @@ public class ChatController {
 
     @PostMapping
     public ResponseEntity<ChatResponse> chat(@RequestBody ChatRequest request ,
-                                            @RequestHeader(value = HttpHeaders.AUTHORIZATION, required = false) String authorization,
+                                            @RequestHeader(value = HttpHeaders.AUTHORIZATION) String authorization,
                                             @AuthenticationPrincipal JwtUserPrincipal jwtUserPrincipal){
 
        String conversationId = request.getConversationId() == null

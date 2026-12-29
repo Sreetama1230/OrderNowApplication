@@ -50,7 +50,7 @@ public class AuthControllerTest {
 
        authRequest = new AuthRequest();
        authRequest.setPassword("password");
-       authRequest.setUsername("username");
+       authRequest.setUsername("test-username");
 
     }
     @Test

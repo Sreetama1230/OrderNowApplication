@@ -149,7 +149,7 @@ public class PaymentService {
 		return payments;
 	}
 
-	public Payment getPaymentById(long paymentId, long jwtUserId) {
+	public Payment getPaymentById( long jwtUserId,long paymentId) {
 		Optional<Payment> dbPayment = repository.findById(paymentId);
 
 		if (dbPayment.isPresent()) {
